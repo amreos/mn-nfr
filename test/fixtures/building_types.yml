@@ -1,0 +1,27 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  category: MyString
+  cost_gold: 1
+  cost_wood: 1
+  cost_metal: 1
+  revenue_gold_per_hour: 1
+  production_wood_per_hour: 1
+  production_metal_per_hour: 1
+  population_capacity: 1
+  happiness_effect: 1
+  max_level: 1
+
+two:
+  name: MyString
+  category: MyString
+  cost_gold: 1
+  cost_wood: 1
+  cost_metal: 1
+  revenue_gold_per_hour: 1
+  production_wood_per_hour: 1
+  production_metal_per_hour: 1
+  population_capacity: 1
+  happiness_effect: 1
+  max_level: 1

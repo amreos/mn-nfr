@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  city: one
+  building_type: one
+  level: 1
+  x_coordinate: 1
+  y_coordinate: 1
+  last_collected_at: 2026-05-13 18:04:44
+  construction_finishes_at: 2026-05-13 18:04:44
+
+two:
+  city: two
+  building_type: two
+  level: 1
+  x_coordinate: 1
+  y_coordinate: 1
+  last_collected_at: 2026-05-13 18:04:44
+  construction_finishes_at: 2026-05-13 18:04:44

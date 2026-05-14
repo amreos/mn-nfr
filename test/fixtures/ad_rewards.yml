@@ -1,0 +1,15 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  user: one
+  ad_type: MyString
+  reward_type: MyString
+  reward_amount: 1
+  watched_at: 2026-05-13 18:04:52
+
+two:
+  user: two
+  ad_type: MyString
+  reward_type: MyString
+  reward_amount: 1
+  watched_at: 2026-05-13 18:04:52
