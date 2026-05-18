@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_05_13_235456) do
+ActiveRecord::Schema[8.0].define(version: 2026_05_15_220445) do
   create_table "ad_rewards", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "ad_type", null: false
@@ -61,6 +61,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_13_235456) do
     t.integer "happiness"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "last_growth_calculated_at"
+    t.integer "game_speed_multiplier", default: 1, null: false
     t.index ["user_id"], name: "index_cities_on_user_id"
   end
 

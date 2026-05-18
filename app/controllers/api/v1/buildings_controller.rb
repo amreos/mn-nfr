@@ -4,9 +4,7 @@ class Api::V1::BuildingsController < Api::V1::BaseController
 
   # GET /api/v1/buildings
   def index
-    # Return an empty array if the user hasn't created a city yet
     @buildings = @city ? @city.buildings : []
-
     render json: @buildings
   end
 
@@ -21,12 +19,31 @@ class Api::V1::BuildingsController < Api::V1::BaseController
       return render json: { error: 'You must create a city before placing buildings' }, status: :unprocessable_entity
     end
 
+    # 1. Find out how much this specific building costs
+    building_type = BuildingType.find_by(id: building_params[:building_type_id])
+    cost = building_type ? building_type.cost_gold : 0
+
+    # 2. Check the player's wallet
+    gold_currency = current_user.currencies.find_by(currency_type: 'gold')
+
+    if gold_currency.nil? || gold_currency.amount < cost
+      return render json: { error: "Not enough gold! This costs #{cost}." }, status: :unprocessable_entity
+    end
+
     @building = @city.buildings.build(building_params)
 
-    if @building.save
-      render json: @building, status: :created, location: api_v1_building_url(@building)
-    else
-      render json: @building.errors, status: :unprocessable_content
+    # 3. Database Transaction: Only take the money if the building successfully saves!
+    ActiveRecord::Base.transaction do
+      if @building.save
+        # Deduct the gold!
+        gold_currency.update!(amount: gold_currency.amount - cost)
+        
+        render json: @building, status: :created, location: api_v1_building_url(@building)
+      else
+        # If it fails (like an overlapping building), cancel the transaction so they keep their money!
+        render json: @building.errors, status: :unprocessable_content
+        raise ActiveRecord::Rollback
+      end
     end
   end
 
@@ -43,7 +60,16 @@ class Api::V1::BuildingsController < Api::V1::BaseController
   def destroy
     @building.destroy!
   end
+# POST /api/v1/buildings/1/collect
+  def collect
+    gold_earned = @building.collect_taxes!
 
+    if gold_earned > 0
+      render json: { message: "Collected #{gold_earned} Gold!", gold_earned: gold_earned }, status: :ok
+    else
+      render json: { error: 'No taxes ready to collect yet. Check back later!' }, status: :unprocessable_entity
+    end
+  end
   private
     def set_city
       @city = current_user.city
@@ -57,7 +83,6 @@ class Api::V1::BuildingsController < Api::V1::BaseController
       end
     end
 
-    # Removed :city_id to prevent placing buildings in another user's city
     def building_params
       params.expect(building: [ :building_type_id, :level, :x_coordinate, :y_coordinate, :last_collected_at, :construction_finishes_at ])
     end

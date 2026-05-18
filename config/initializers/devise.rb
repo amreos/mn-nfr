@@ -310,15 +310,19 @@ Devise.setup do |config|
 
   # ==> Configuration for :registerable
 # ==> JWT Configuration
+# ==> JWT Configuration
   config.jwt do |jwt|
     jwt.secret = ENV['DEVISE_JWT_SECRET_KEY'] || Rails.application.credentials.secret_key_base
+    jwt.expiration_time = 30.days.to_i # <-- NEW: Tokens now last 30 days!
     jwt.dispatch_requests = [
-      ['POST', %r{^/users/sign_in$}]
+      ['POST', %r{^/users/sign_in$}],
+      ['POST', %r{^/users$}]
     ]
     jwt.revocation_requests = [
       ['DELETE', %r{^/users/sign_out$}]
     ]
   end
+  
   # When set to false, does not sign a user in automatically after their password is
   # changed. Defaults to true, so a user is signed in automatically after changing a password.
   # config.sign_in_after_change_password = true

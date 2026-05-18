@@ -1,8 +1,6 @@
 class User < ApplicationRecord
   include Devise::JWT::RevocationStrategies::JTIMatcher
 
-  # Include default devise modules. Others available are:
-  # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable, :registerable,
          :recoverable, :rememberable, :validatable,
          :jwt_authenticatable, jwt_revocation_strategy: self
@@ -14,4 +12,17 @@ class User < ApplicationRecord
   has_many :leaderboard_entries, dependent: :destroy
 
   validates :username, presence: true, uniqueness: true
+
+  # Trigger this function automatically when a new user registers
+  after_create :give_starting_economy
+
+  private
+
+  def give_starting_economy
+    # 1. Give 100 Gold (Soft Currency)
+    self.currencies.create!(currency_type: 'gold', amount: 100)
+    
+    # 2. Give 100 Wood (Starting Resource)
+    self.resources.create!(resource_type: 'wood', amount: 100)
+  end
 end

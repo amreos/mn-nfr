@@ -1,22 +1,34 @@
 class Api::V1::CitiesController < Api::V1::BaseController
   before_action :set_city, only: %i[ show update destroy ]
 
-  # GET /cities
+  # GET /api/v1/cities
   def index
-    # A user only has one city, but index expects a collection
-    @cities = [current_user.city].compact
+    @city = current_user.city
+
+    if @city
+      # Run the simulation before sending the data back to Unity!
+      @city.simulate_growth!
+      @cities = [@city]
+    else
+      @cities = []
+    end
 
     render json: @cities
   end
 
-  # GET /cities/1
+  # GET /api/v1/cities/1
   def show
+    # Run the simulation here too, just in case
+    @city.simulate_growth!
     render json: @city
   end
 
-  # POST /cities
+  # POST /api/v1/cities
   def create
-    # Build the city securely associated with the current user
+    if current_user.city
+      return render json: { error: 'You already have a city' }, status: :unprocessable_entity
+    end
+
     @city = current_user.build_city(city_params)
 
     if @city.save
@@ -26,7 +38,7 @@ class Api::V1::CitiesController < Api::V1::BaseController
     end
   end
 
-  # PATCH/PUT /cities/1
+  # PATCH/PUT /api/v1/cities/1
   def update
     if @city.update(city_params)
       render json: @city
@@ -35,25 +47,21 @@ class Api::V1::CitiesController < Api::V1::BaseController
     end
   end
 
-  # DELETE /cities/1
+  # DELETE /api/v1/cities/1
   def destroy
     @city.destroy!
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
     def set_city
       @city = current_user.city
       
-      # Ensure the city exists and matches the requested ID
       unless @city && @city.id.to_s == params[:id].to_s
         render json: { error: 'City not found' }, status: :not_found
       end
     end
 
-    # Only allow a list of trusted parameters through.
     def city_params
-      # Removed :user_id to prevent players from creating cities for other users
       params.expect(city: [ :name, :level, :population, :happiness ])
     end
 end

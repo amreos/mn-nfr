@@ -1,13 +1,19 @@
 Rails.application.routes.draw do
-  devise_for :users
-
+devise_for :users, controllers: {
+    sessions: 'users/sessions',
+    registrations: 'users/registrations'
+  }
   namespace :api do
     namespace :v1 do
       resources :leaderboard_entries
       resources :ad_rewards
       resources :currencies
       resources :resources
-      resources :buildings
+      resources :buildings do
+              member do
+                post :collect
+              end
+            end
       resources :building_types
       resources :cities
       resources :users
