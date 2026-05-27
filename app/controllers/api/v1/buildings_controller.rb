@@ -7,6 +7,11 @@ class Api::V1::BuildingsController < Api::V1::BaseController
     @buildings = @city ? @city.buildings : []
     render json: @buildings
   end
+  def cheat_gold
+    gold = current_user.currencies.find_or_create_by(currency_type: 'gold')
+    gold.update(amount: gold.amount + 100)
+    render json: { message: "Cheat successful!" }, status: :ok
+  end
 
   # GET /api/v1/buildings/1
   def show
@@ -61,14 +66,19 @@ class Api::V1::BuildingsController < Api::V1::BaseController
     @building.destroy!
   end
 # POST /api/v1/buildings/1/collect
-  def collect
-    gold_earned = @building.collect_taxes!
-
-    if gold_earned > 0
-      render json: { message: "Collected #{gold_earned} Gold!", gold_earned: gold_earned }, status: :ok
-    else
-      render json: { error: 'No taxes ready to collect yet. Check back later!' }, status: :unprocessable_entity
+def collect
+    # SAFETY CHECK: If the building doesn't exist, tell Unity and stop!
+    if @building.nil?
+      return render json: { error: "Building not found" }, status: :not_found
     end
+
+    @building.collect_taxes!
+    
+    render json: { 
+      message: "Taxes collected!",
+      building: @building,
+      gold_collected: @building.city.user.currencies.find_by(currency_type: 'gold').amount
+    }, status: :ok
   end
   private
     def set_city

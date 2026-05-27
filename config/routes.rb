@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  get '/privacy', to: 'pages#privacy_policy'
 devise_for :users, controllers: {
     sessions: 'users/sessions',
     registrations: 'users/registrations'
@@ -14,6 +15,7 @@ devise_for :users, controllers: {
                 post :collect
               end
             end
+    post 'admin/cheat_gold', to: 'admin#cheat_gold'
       resources :building_types
       resources :cities
       resources :users
